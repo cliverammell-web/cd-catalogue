@@ -141,6 +141,27 @@ header h1 span{color:var(--gold);font-style:italic}
 .delete-confirm{display:none;margin-top:0.6rem;padding:0.75rem;background:#fdf0f0;border-radius:var(--radius);text-align:center}
 .delete-confirm.visible{display:block}
 .delete-confirm p{font-size:0.82rem;color:#b83232;margin-bottom:0.6rem}
+.sold-badge{display:inline-block;background:#2a6b2a;color:#fff;font-size:.65rem;font-weight:700;padding:.15rem .4rem;border-radius:3px;margin-left:.4rem;vertical-align:middle;letter-spacing:.03em}
+  .sell-btn{background:#2a6b2a;color:#fff;border:none;padding:.45rem .8rem;border-radius:6px;font-size:.8rem;cursor:pointer;font-family:inherit}
+  .sell-btn:hover{background:#1e521e}
+  .sell-confirm{display:none;background:#f0f7f0;border:1px solid #2a6b2a;border-radius:8px;padding:.7rem;margin-top:.5rem}
+  .sold-panel{background:#FAF7F2;min-height:100%}
+  .sold-panel-header{background:#2a6b2a;color:#fff;padding:.8rem 1rem;display:flex;align-items:center;gap:.7rem}
+  .sold-panel-header h2{font-size:1rem;font-weight:700;flex:1}
+  .sold-card{background:#fff;border:1px solid #ddd;border-radius:10px;padding:.8rem 1rem;margin:.6rem .8rem}
+  .sold-card-title{font-weight:700;font-size:.95rem;color:#1B2B5B}
+  .sold-card-detail{display:flex;gap:1rem;margin-top:.4rem;font-size:.82rem}
+  .sold-card-detail span{color:#2a6b2a;font-weight:600}
+  .sold-card-notes{font-size:.78rem;color:#555;font-style:italic;margin-top:.3rem}
+  .sold-remove-btn{background:none;border:none;color:#999;font-size:.75rem;cursor:pointer;padding:.2rem .4rem;float:right}
+  .sold-remove-btn:hover{color:#c00}
+  .sell-form-row{display:flex;gap:.6rem;margin-top:.5rem;flex-wrap:wrap}
+  .sell-form-row input,.sell-form-row textarea{font-family:inherit;font-size:.82rem;border:1px solid #ccc;border-radius:5px;padding:.35rem .5rem}
+  .sell-form-row input[type=date]{flex:1;min-width:120px}
+  .sell-form-row input[type=number]{flex:1;min-width:80px}
+  .sell-form-row textarea{width:100%;min-height:48px;resize:vertical;margin-top:.4rem}
+  .sell-submit-btn{background:#2a6b2a;color:#fff;border:none;padding:.4rem .9rem;border-radius:6px;font-size:.82rem;cursor:pointer;font-family:inherit;margin-top:.4rem}
+  .sold-total-bar{background:#e8f4e8;border-top:1px solid #c0dcc0;padding:.5rem 1rem;font-size:.85rem;color:#2a6b2a;font-weight:600}
 .delete-confirm-btns{display:flex;gap:0.5rem;justify-content:center}
 .btn-yes{padding:0.45rem 1.2rem;background:#b83232;color:white;border:none;border-radius:var(--radius);font-family:'DM Sans',sans-serif;font-size:0.82rem;cursor:pointer}
 .btn-no{padding:0.45rem 1.2rem;background:none;border:1.5px solid var(--border);border-radius:var(--radius);font-family:'DM Sans',sans-serif;font-size:0.82rem;cursor:pointer;color:var(--text-mid)}
@@ -480,11 +501,23 @@ header h1 span{color:var(--gold);font-style:italic}
   <button class="filter-chip filter-chip-random" onclick="openSurprisePanel();closeMorePanel()">&#127922; Surprise Me</button>
   <button class="filter-chip filter-chip-star" data-filter="favourites">&#9733; Favourites</button>
   <button class="filter-chip filter-chip-articles" id="articles-chip" onclick="openArticles();closeMorePanel()">&#128214; Articles</button>
+  <button class="filter-chip" style="background:#2a6b2a;color:#fff;border-color:#2a6b2a" onclick="openSoldPanel();closeMorePanel()">&#128176; Sold</button>
 </div>
 
 <div id="dd-panel" style="display:none;position:fixed;left:0;right:0;background:var(--white);border-bottom:1px solid var(--border);box-shadow:0 4px 20px rgba(0,0,0,0.18);z-index:150;max-height:50vh;overflow-y:auto" onclick="event.stopPropagation()">
   <div id="dd-list"></div>
 </div>
+<div id="sold-panel" style="display:none">
+  <div class="sold-panel">
+    <div class="sold-panel-header">
+      <button onclick="closeSoldPanel()" style="background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer;line-height:1">&#8592;</button>
+      <h2>&#128176; Sold CDs</h2>
+    </div>
+    <div id="sold-list-body"></div>
+    <div id="sold-total-bar" class="sold-total-bar" style="display:none"></div>
+  </div>
+</div>
+
 <div class="results-bar">
   <span class="results-count" id="results-count"></span>
   <button class="sort-btn" onclick="toggleSort()">Sort: <span id="sort-label">&#8470;</span></button>
@@ -927,6 +960,7 @@ function exportData(){
     notes:      JSON.parse(localStorage.getItem('cd_notes')||'{}'),
     additions:  JSON.parse(localStorage.getItem('cd_additions')||'[]'),
     wishlist:   JSON.parse(localStorage.getItem('cd_wishlist')||'[]'),
+    sold:       JSON.parse(localStorage.getItem('cd_sold')||'[]'),
     played:     JSON.parse(localStorage.getItem('cd_played')||'{}'),
     articles:   JSON.parse(localStorage.getItem('cd_articles')||'[]')
   };
@@ -993,6 +1027,7 @@ function confirmImport(){
   if(d.notes)      localStorage.setItem('cd_notes',JSON.stringify(d.notes));
   if(d.played)localStorage.setItem('cd_played',JSON.stringify(d.played));
   if(d.wishlist)localStorage.setItem('cd_wishlist',JSON.stringify(d.wishlist));
+  if(d.sold)localStorage.setItem('cd_sold',JSON.stringify(d.sold));
   if(d.additions)localStorage.setItem('cd_additions',JSON.stringify(d.additions));
   if(d.articles)localStorage.setItem('cd_articles',JSON.stringify(d.articles));
   pendingImport=null;
@@ -1243,7 +1278,8 @@ function search(){
   document.getElementById('clear-search').classList.toggle('visible',raw.length>0);
   const deleted=getDeleted();
   const catnos=getCatNoStore();
-  filtered=[...catalogue,...getAdditions()].filter(cd=>{
+  window._allCDs=[...catalogue,...getAdditions()];
+  filtered=window._allCDs.filter(cd=>{
     if(deleted.includes(cd.id))return false;
     if(activeFilter==='sealed')return cd.sealed===true;
     if(activeFilter==='favourites')return getFavourites().includes(cd.id);
@@ -1319,6 +1355,7 @@ function render(q){
     // Remove lives inside the Edit modal. CDs with no Edit button keep an on-card fallback
     // so nothing can become impossible to remove.
     const fallbackDelete=isAddition?'':
+      '<button class="sell-btn" onclick="showSellForm('+cd.id+',event)">&#128176; Sell</button> '+
       '<button class="delete-btn" onclick="showConfirm('+cd.id+',event)">Remove from collection</button>'+
       '<div class="delete-confirm" id="confirm-'+cd.id+'">'+
         '<p>Remove this CD?<br><strong>'+cd.title+'</strong></p>'+
@@ -1326,7 +1363,19 @@ function render(q){
           '<button class="btn-no" onclick="hideConfirm('+cd.id+',event)">Cancel</button>'+
           '<button class="btn-yes" onclick="deleteCD('+cd.id+')">Yes, remove it</button>'+
         '</div>'+
+      '</div>'+
+      '<div class="sell-confirm" id="sell-form-'+cd.id+'">'+
+        '<div class="sell-form-row">'+
+          '<input type="date" id="sell-date-'+cd.id+'" placeholder="Date sold">'+
+          '<input type="number" id="sell-amt-'+cd.id+'" placeholder="Amount (£)" min="0" step="0.01">'+
+        '</div>'+
+        '<div class="sell-form-row">'+
+          '<textarea id="sell-notes-'+cd.id+'" placeholder="Notes (optional)"></textarea>'+
+        '</div>'+
+        '<button class="sell-submit-btn" onclick="confirmSell('+cd.id+')">&#10003; Record sale</button>'+
       '</div>';
+    var _sold=getSoldRecord(cd.id);
+    var soldBadge=_sold?'<span class="sold-badge">SOLD</span>':'';
     var _pd=getPlayedDate(cd.id);
     var playedTag=_pd?'<div class="played-tag">♫ Last played: '+fmtPlayedDate(_pd)+'</div>':'';
     var playedBtn='<button class="played-btn" onclick="markPlayed('+cd.id+',event)">♫ Played today</button>';
@@ -1338,7 +1387,7 @@ function render(q){
       '<div class="card-main" onclick="toggle('+cd.id+')">'+
         '<div class="card-num">'+cd.id+'</div>'+
         '<div class="card-body">'+
-          '<div class="card-title">'+cd.title+'</div>'+
+          '<div class="card-title">'+cd.title+soldBadge+'</div>'+
           '<div class="card-artist">'+cd.artist+'</div>'+
           '<div class="card-meta">'+composers+
             '<span class="pill pill-label">'+cd.label+'</span>'+
@@ -2333,6 +2382,81 @@ async function lookupWLCatNo(){
   }catch(_err){
     _st.style.color='#c00';_st.textContent='Lookup failed — check your connection.';
   }finally{document.getElementById('wl-lookup-btn').disabled=false;}
+}
+
+function getSold(){try{return JSON.parse(localStorage.getItem('cd_sold')||'[]')}catch(e){return[]}}
+function saveSold(arr){localStorage.setItem('cd_sold',JSON.stringify(arr))}
+function getSoldRecord(id){return getSold().find(function(s){return s.id===id})||null}
+function showSellForm(id,e){
+  if(e)e.stopPropagation();
+  document.querySelectorAll('.sell-confirm').forEach(function(el){if(el.id!=='sell-form-'+id)el.style.display='none';});
+  document.querySelectorAll('.delete-confirm').forEach(function(el){el.style.display='none';});
+  var f=document.getElementById('sell-form-'+id);
+  if(!f)return;
+  if(f.style.display==='block'){f.style.display='none';return;}
+  var di=document.getElementById('sell-date-'+id);
+  if(di&&!di.value){var t=new Date();di.value=t.toISOString().slice(0,10);}
+  f.style.display='block';
+}
+function confirmSell(id){
+  var date=document.getElementById('sell-date-'+id).value||new Date().toISOString().slice(0,10);
+  var amt=parseFloat(document.getElementById('sell-amt-'+id).value)||0;
+  var notes=(document.getElementById('sell-notes-'+id).value||'').trim();
+  var allCDs=window._allCDs||[];
+  var cd=allCDs.find(function(c){return c.id===id});
+  var rec={id:id,title:cd?cd.title:'CD '+id,date:date,amount:amt,notes:notes};
+  var arr=getSold().filter(function(s){return s.id!==id});
+  arr.push(rec);
+  saveSold(arr);
+  var f=document.getElementById('sell-form-'+id);
+  if(f)f.style.display='none';
+  renderCards();
+}
+function openSoldPanel(){
+  document.getElementById('cards').style.display='none';
+  document.getElementById('no-results').style.display='none';
+  var ap=document.getElementById('article-panel');if(ap)ap.style.display='none';
+  var wl=document.getElementById('wishlist-panel');if(wl)wl.style.display='none';
+  document.getElementById('sold-panel').style.display='block';
+  renderSoldPanel();
+  window.scrollTo(0,0);
+}
+function closeSoldPanel(){
+  document.getElementById('sold-panel').style.display='none';
+  document.getElementById('cards').style.display='';
+  renderCards();
+}
+function renderSoldPanel(){
+  var arr=getSold();
+  arr.sort(function(a,b){return b.date.localeCompare(a.date)});
+  var body=document.getElementById('sold-list-body');
+  var totalBar=document.getElementById('sold-total-bar');
+  if(!arr.length){
+    body.innerHTML='<p style="padding:1.5rem;text-align:center;color:#888;font-style:italic">No CDs recorded as sold yet.<br>Tap 💰 Sell on any CD card to record a sale.</p>';
+    totalBar.style.display='none';return;
+  }
+  var total=arr.reduce(function(s,r){return s+(r.amount||0)},0);
+  var rows=arr.map(function(r){
+    var amt=r.amount?'£'+r.amount.toFixed(2):'No amount recorded';
+    var d=r.date?r.date.split('-').reverse().join('/'):'';
+    return '<div class="sold-card">'+
+      '<button class="sold-remove-btn" onclick="removeSoldRecord('+r.id+')">&#10005;</button>'+
+      '<div class="sold-card-title">'+r.title+'</div>'+
+      '<div class="sold-card-detail"><span>'+amt+'</span><span style="color:#888;font-weight:400;margin-left:.5rem">'+d+'</span></div>'+
+      (r.notes?'<div class="sold-card-notes">'+r.notes+'</div>':'')+
+    '</div>';
+  });
+  body.innerHTML=rows.join('');
+  if(total>0){
+    totalBar.style.display='block';
+    totalBar.textContent='Total from '+arr.length+' sale'+(arr.length===1?'':'s')+': £'+total.toFixed(2);
+  }else{totalBar.style.display='none';}
+}
+function removeSoldRecord(id){
+  if(!confirm('Remove this sale record?'))return;
+  var arr=getSold().filter(function(s){return s.id!==id});
+  saveSold(arr);
+  renderSoldPanel();
 }
 </script>
 
