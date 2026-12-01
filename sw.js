@@ -1,7 +1,7 @@
 /* CD Catalogue — offline cache.
    Bump CACHE whenever you upload a new index.html, or the phone will
    keep serving the old one. */
-const CACHE = 'cd-catalogue-v11';
+const CACHE = 'cd-catalogue-v12';
 const BASE = '/cd-catalogue/';
 
 /* The page and its own files. Anything here failing must not stop the
