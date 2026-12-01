@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Classical CD Catalogue</title>
+<title>Classical CD Catalogue v2.1</title>
 <link rel="manifest" href="/cd-catalogue/manifest.json">
 <link rel="apple-touch-icon" href="/cd-catalogue/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -475,7 +475,7 @@ header h1 span{color:var(--gold);font-style:italic}
 
 <header>
   <div class="header-row">
-    <h1>Classical <span>CD</span> Catalogue</h1>
+    <h1>Classical <span>CD</span> Catalogue <small style="font-size:.45em;font-weight:400;opacity:.6;vertical-align:middle">v2.1</small></h1>
     
   </div>
   <div class="search-wrap">
@@ -1354,7 +1354,8 @@ function render(q){
     const editBtn=isAddition?'<button class="edit-cd-btn" onclick="openEditCD('+cd.id+',event)">&#9998; Edit</button>':'';
     // Remove lives inside the Edit modal. CDs with no Edit button keep an on-card fallback
     // so nothing can become impossible to remove.
-    const fallbackDelete=isAddition?'':
+    const sellOnly=isAddition?'<button class="sell-btn" onclick="showSellForm('+cd.id+',event)">&#128176; Sell</button><div class="sell-confirm" id="sell-form-'+cd.id+'"><div class="sell-form-row"><input type="date" id="sell-date-'+cd.id+'" placeholder="Date sold"><input type="number" id="sell-amt-'+cd.id+'" placeholder="Amount (\xa3)" min="0" step="0.01"></div><div class="sell-form-row"><textarea id="sell-notes-'+cd.id+'" placeholder="Notes (optional)"></textarea></div><button class="sell-submit-btn" onclick="confirmSell('+cd.id+')">&#10003; Record sale</button></div>':'';
+    const fallbackDelete=isAddition?sellOnly:
       '<button class="sell-btn" onclick="showSellForm('+cd.id+',event)">&#128176; Sell</button> '+
       '<button class="delete-btn" onclick="showConfirm('+cd.id+',event)">Remove from collection</button>'+
       '<div class="delete-confirm" id="confirm-'+cd.id+'">'+
