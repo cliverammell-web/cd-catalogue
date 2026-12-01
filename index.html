@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Classical CD Catalogue v2.2</title>
+<title>Classical CD Catalogue v2.3</title>
 <link rel="manifest" href="/cd-catalogue/manifest.json">
 <link rel="apple-touch-icon" href="/cd-catalogue/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -475,7 +475,7 @@ header h1 span{color:var(--gold);font-style:italic}
 
 <header>
   <div class="header-row">
-    <h1>Classical <span>CD</span> Catalogue <small style="font-size:.45em;font-weight:400;opacity:.6;vertical-align:middle">v2.2</small></h1>
+    <h1>Classical <span>CD</span> Catalogue <small style="font-size:.45em;font-weight:400;opacity:.6;vertical-align:middle">v2.3</small></h1>
     
   </div>
   <div class="search-wrap">
@@ -700,6 +700,7 @@ function fmtPlayedDate(ds){
   var _mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var _d=new Date(ds+'T12:00:00');return _d.getDate()+' '+_mn[_d.getMonth()]+' '+_d.getFullYear();
 }
+function getHidden(){var h=getDeleted();try{JSON.parse(localStorage.getItem('cd_sold')||'[]').forEach(function(s){if(h.indexOf(s.id)<0)h.push(s.id)})}catch(e){}return h}
 function getDeleted(){try{return JSON.parse(localStorage.getItem('cd_deleted')||'[]')}catch(e){return[]}}
 function saveDeleted(arr){localStorage.setItem('cd_deleted',JSON.stringify(arr))}
 function getLocStore(){try{return JSON.parse(localStorage.getItem('cd_locations')||'{}');}catch(e){return{};}}
@@ -788,7 +789,7 @@ function getComposerList(){
 }
 function getArtistList(){
   const s=new Set();
-  const del=getDeleted();
+  const del=getHidden();
   [...catalogue,...getAdditions()].filter(cd=>!del.includes(cd.id)).forEach(cd=>{
     const stripped=cd.artist.replace(/\s*\([^)]*\)/g,'');
     stripped.split(/\s*[·\/]\s*/).forEach(p=>{
@@ -799,7 +800,7 @@ function getArtistList(){
   return [...s].sort((a,b)=>a.localeCompare(b));
 }
 function getCategoryList(){
-  const del=getDeleted();
+  const del=getHidden();
   const counts={};
   [...catalogue,...getAdditions()].filter(cd=>!del.includes(cd.id)).forEach(cd=>{
     const cat=categorizeCd(cd);
@@ -1276,7 +1277,7 @@ function search(){
   const q=exactMatch?raw.slice(1,-1).toLowerCase():raw.toLowerCase();
   const qWords=exactMatch?null:q.split(/\s+/).filter(Boolean);
   document.getElementById('clear-search').classList.toggle('visible',raw.length>0);
-  const deleted=getDeleted();
+  const deleted=getHidden();
   const catnos=getCatNoStore();
   window._allCDs=[...catalogue,...getAdditions()];
   filtered=window._allCDs.filter(cd=>{
@@ -1321,8 +1322,8 @@ function render(q){
   const noRes=document.getElementById('no-results');
   const notFound=document.getElementById('not-found-msg');
   const resCount=document.getElementById('results-count');
-  const deleted=getDeleted();
-  const total=catalogue.length+getAdditions().length-deleted.length;
+  const deleted=getHidden();
+  const total=[...catalogue,...getAdditions()].filter(c=>!deleted.includes(c.id)).length;
 
   if(!filtered.length){
     container.innerHTML='';
@@ -1475,7 +1476,7 @@ function render(q){
 }
 
 function updateStats(){
-  const deleted=getDeleted();
+  const deleted=getHidden();
   // Footer always shows TOTAL collection (not filtered view)
   const all=[...catalogue,...getAdditions()].filter(c=>!deleted.includes(c.id));
   const total=all.length;
@@ -2015,7 +2016,7 @@ function selectComposer(name){
 }
 
 function pickRandom(){
-  var _d=getDeleted();var _p=getPlayedDates();
+  var _d=getHidden();var _p=getPlayedDates();
   var _a=[...catalogue,...getAdditions()].filter(function(c){return!_d.includes(c.id);});
   var _u=_a.filter(function(c){return!_p[String(c.id)];});
   var _pool=_u.length>0?_u:_a;
@@ -2330,7 +2331,7 @@ function categorizeCd(cd){
 }
 
 function buildSurprisePool(){
-  var del=getDeleted();
+  var del=getHidden();
   var all=[...catalogue,...getAdditions()].filter(function(c){return!del.includes(c.id);});
   var pools={};
   all.forEach(function(cd){
@@ -2468,18 +2469,21 @@ function renderSoldPanel(){
   var body=document.getElementById('sold-list-body');
   var totalBar=document.getElementById('sold-total-bar');
   if(!arr.length){
-    body.innerHTML='<p style="padding:1.5rem;text-align:center;color:#888;font-style:italic">No CDs recorded as sold yet.<br>Tap 💰 Sell on any CD card to record a sale.</p>';
+    body.innerHTML='<p style="padding:1.5rem;text-align:center;color:#888;font-style:italic">No CDs recorded as sold yet.<br>Open a CD\'s Edit screen and tap 💰 Sell to record a sale.</p>';
     totalBar.style.display='none';return;
   }
   var total=arr.reduce(function(s,r){return s+(r.amount||0)},0);
+  var _all=[...catalogue,...getAdditions()];
   var rows=arr.map(function(r){
+    var cdx=_all.find(function(c){return c.id===r.id});
     var amt=r.amount?'£'+r.amount.toFixed(2):'No amount recorded';
     var d=r.date?r.date.split('-').reverse().join('/'):'';
     return '<div class="sold-card">'+
-      '<button class="sold-remove-btn" onclick="removeSoldRecord('+r.id+')">&#10005;</button>'+
-      '<div class="sold-card-title">'+r.title+'</div>'+
+      '<div class="sold-card-title"><span style="color:#999;font-weight:400">'+r.id+'</span> &nbsp;'+r.title+'</div>'+
+      (cdx?'<div style="font-size:.8rem;color:#666">'+cdx.artist+(cdx.label?' &middot; '+cdx.label:'')+'</div>':'')+
       '<div class="sold-card-detail"><span>'+amt+'</span><span style="color:#888;font-weight:400;margin-left:.5rem">'+d+'</span></div>'+
       (r.notes?'<div class="sold-card-notes">'+r.notes+'</div>':'')+
+      '<button class="sold-remove-btn" style="float:none;margin-top:.4rem;padding:0;color:#2a6b2a;text-decoration:underline" onclick="removeSoldRecord('+r.id+')">&#8617; Return to collection</button>'+
     '</div>';
   });
   body.innerHTML=rows.join('');
@@ -2489,10 +2493,11 @@ function renderSoldPanel(){
   }else{totalBar.style.display='none';}
 }
 function removeSoldRecord(id){
-  if(!confirm('Remove this sale record?'))return;
+  if(!confirm('Cancel this sale and put the CD back in your collection?'))return;
   var arr=getSold().filter(function(s){return s.id!==id});
   saveSold(arr);
   renderSoldPanel();
+  updateStats();
 }
 </script>
 
